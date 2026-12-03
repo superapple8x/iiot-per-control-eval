@@ -15,9 +15,23 @@ import statistics
 import struct
 from pathlib import Path
 
-ROOT = Path("/home/derry/iiot-monitoring")
-OBS_DIR = ROOT / "data" / "t450-backup" / "observer-2s"
-ATK_DIR = ROOT / "data" / "t450-backup" / "attack-runs"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = REPO_ROOT / "data"
+OBS_DIR = DATA_DIR / "observer-2s"
+ATK_DIR = DATA_DIR / "attack-runs"
+PCAP_MANIFEST_PATH = DATA_DIR / "pcap-manifest.tsv"
+
+
+def load_pcap_manifest() -> dict[str, tuple[int, int]]:
+    out = {}
+    if PCAP_MANIFEST_PATH.exists():
+        with open(PCAP_MANIFEST_PATH, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh, delimiter="\t"):
+                out[r["name"]] = (int(r["pcap_pkts"]), int(r["pcap_bytes"]))
+    return out
+
+
+PCAP_MANIFEST = load_pcap_manifest()
 
 
 def parse_ts(s: str) -> dt.datetime:
@@ -48,9 +62,11 @@ def probes_in(probes, t0: dt.datetime, t1: dt.datetime):
     return [r for t, r in probes if t0 <= t <= t1]
 
 
-def verify_pcap(path: Path) -> tuple[int, int]:
+def verify_pcap(path: Path, run_name: str = "", fallback_pkts: int = 0) -> tuple[int, int]:
     if not path.exists():
-        return 0, 0
+        if run_name and run_name in PCAP_MANIFEST:
+            return PCAP_MANIFEST[run_name]
+        return fallback_pkts, 0
     with open(path, "rb") as fh:
         ghdr = fh.read(24)
         if len(ghdr) < 24:
@@ -82,7 +98,7 @@ def analyze_series_a(probes):
     ]
     out = {}
     for slug, label in arms:
-        arm_dir = ROOT / "data" / "series-a" / slug
+        arm_dir = DATA_DIR / "series-a" / slug
         tsv = arm_dir / "runs.tsv"
         runs = []
         with open(tsv, encoding="utf-8") as fh:
@@ -152,8 +168,12 @@ def analyze_series_a(probes):
                         if "admin:admin" in txt or "operator:operator123" in txt:
                             s5_plaintext = True
 
-                # PCAP check
-                pcap_pkts, pcap_bytes = verify_pcap(ATK_DIR / "pcap" / f"{name}.pcap")
+                # PCAP check (uses raw .pcap if present, otherwise pcap-manifest.tsv / runs.tsv)
+                pcap_pkts, pcap_bytes = verify_pcap(
+                    ATK_DIR / "pcap" / f"{name}.pcap",
+                    run_name=name,
+                    fallback_pkts=int(row.get("pcap_pkts", 0) or 0),
+                )
 
                 # 2s probes inside [SUITE_START, SUITE_END] and [SUITE_START, recovery_complete]
                 p_suite = probes_in(probes, t_ss, t_se)
@@ -210,7 +230,7 @@ def analyze_series_b(probes):
     ]
     out = {}
     for slug, label in arms:
-        arm_dir = ROOT / "data" / "series-b" / slug
+        arm_dir = DATA_DIR / "series-b" / slug
         tsv = arm_dir / "runs.tsv"
         runs = []
         with open(tsv, encoding="utf-8") as fh:
@@ -234,7 +254,11 @@ def analyze_series_b(probes):
 
                 stress_json = ATK_DIR / "stress" / f"{name}.json"
                 st = json.loads(stress_json.read_text(encoding="utf-8")) if stress_json.exists() else {}
-                pcap_pkts, pcap_bytes = verify_pcap(ATK_DIR / "pcap" / f"{name}.pcap")
+                pcap_pkts, pcap_bytes = verify_pcap(
+                    ATK_DIR / "pcap" / f"{name}.pcap",
+                    run_name=name,
+                    fallback_pkts=int(row.get("pcap_pkts", 0) or 0),
+                )
 
                 runs.append({
                     "run": int(row["run"]),
@@ -306,7 +330,7 @@ def main():
     sb = analyze_series_b(probes)
 
     summary = {"series_a": sa, "series_b": sb}
-    out_json = ROOT / "reports" / "series-ab-summary-2026-12-03.json"
+    out_json = DATA_DIR / "series-ab-summary-2026-12-03.json"
     out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     print("=== SERIES A (Unified Suite v2 + 2s + PCAP) ===")

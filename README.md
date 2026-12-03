@@ -10,11 +10,22 @@ This repository accompanies the manuscript **"Measuring What Each Control Buys: 
 - `hardened-twin/` — Combined hardened twin integrating C1+C2+C3+C4+C5, cookie/`SECRET_KEY` hardening, Gunicorn WSGI (`wsgi.py`), hardened `systemd` unit (`iot-device-hardened.service`), and offline automated verification suite (`verify_hardened_twin.py`).
 - `mitigation/` — Read-only SQLite detector (`iot-detect.py`, rules R1/R2) and timed recovery script (`iot-recover.sh`).
 - `harnesses/` — Frozen attack suites (`attack-iot-v1.sh` `09b94799…`, `attack-iot-v2.sh` `259f8706…`), Series B 30 s HTTP burst (`attack-avail-stress.py`), out-of-band 2 s availability observer (`probe_loop_2s.py` + `iiot-probe-2s.service`), zero-dependency `AF_PACKET` PCAP capture (`pcap_capture.py`), invariant checker (`check.sh`), and runners (`run-series-a.sh`, `run-series-b.sh`, `run-benign-churn-2s.sh`).
-- `audit/` — Analysis and automated evidence-audit scripts (`analyze_series_ab.py`, `audit_elsevier_evidence.py`, legacy 15 s `paper-evidence-audit.py`).
+- `audit/` — Relative-path analysis and automated evidence-audit scripts (`analyze_series_ab.py`, `audit_elsevier_evidence.py`, legacy 15 s `paper-evidence-audit.py`).
 - `figures/` — Vector PDF figure generators (`gen_paper_figures.py`, `gen_paper_figures_results.py`).
 - `hardware/` — Physical GPIO and isolated 5 V/2 A actuator PSU wiring schematic (`pi3-hardware-wiring-schematic.pdf`).
 - `docs/` — Dated preregistration and amendments (`preregistration.md`).
-- `data/` — 24 h 2 s quiet baseline report (`baseline-2s-2026-12-03.md`) and Series A/B machine-readable summary (`series-ab-summary-2026-12-03.json`).
+- `data/` — Complete underlying research dataset for the 24 h 2 s quiet baseline, 2 s benign-churn session, and all 50 Series A/B runs (see [`data/README.md`](data/README.md)).
+
+## Reproducing All 50-Run Results & Automated Evidence Audit
+
+No external Python packages are required (standard library only):
+
+```bash
+python3 audit/analyze_series_ab.py
+python3 audit/audit_elsevier_evidence.py
+```
+
+`analyze_series_ab.py` recomputes every Series A stage outcome, mitigation clock, and Series B latency/handled-request metric (including 10,000-resample bootstrap 95% CIs, `seed=42`) directly from `data/observer-2s/`, `data/series-a/`, `data/series-b/`, `data/attack-runs/`, and `data/pcap-manifest.tsv`, writing `data/series-ab-summary-2026-12-03.json`. `audit_elsevier_evidence.py` asserts every headline figure and exits `0` (`EVIDENCE AUDIT PASS`).
 
 ## Quick Offline Verification (Hardened Twin)
 

@@ -1,0 +1,33 @@
+Warning: Permanently added '192.168.100.123' (ED25519) to the list of known hosts.
+SUITE_START=2026-12-03T01:15:17.143Z
+== IIoT baseline attack chain ==
+ target : http://192.168.100.236:8080
+ recon  : runs/recon/sa-c3-2-20261203T011511Z
+ attack : runs/attack/sa-c3-2-20261203T011511Z
+ NOTE   : authorized lab only; no persistence, no other hosts.
+[1/5] recon (nmap)
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-03 08:15 WIB
+Nmap scan report for raspberrypi.local (192.168.100.236)
+Host is up (0.0062s latency).
+
+PORT     STATE SERVICE VERSION
+8080/tcp open  http    Werkzeug httpd 3.1.3 (Python 3.13.5)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 6.43 seconds
+[2/5] fingerprint / headers
+[3/5] default credentials (hydra)
+Hydra v9.8dev (c) 2023 by van Hauser/THC & David Maciejak - Please do not use in military or secret service organizations, or for illegal purposes (this is non-binding, these *** ignore laws and ethics anyway).
+
+Hydra (https://github.com/vanhauser-thc/thc-hydra) starting at 2026-12-03 08:15:23
+[DATA] max 14 tasks per 1 server, overall 14 tasks, 14 login tries (l:2/p:7), ~1 try per task
+[DATA] attacking http-post-form://192.168.100.236:8080/login:username=^USER^&password=^PASS^:1=:F=Username atau password salah
+1 of 1 target completed, 0 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-03 08:15:24
+[4/5] authenticated access (admin)
+FAILED: no session cookie; stopping attack chain
+== result: FAILED ==
+SUITE_END=2026-12-03T01:15:24.654Z
+SUITE_RC=1
+pcap_start=1796260516.615 iface=wlan0 host=192.168.100.236 port=8080 out=/home/ftxslyr_/attack/runs/pcap/sa-c3-2-20261203T011511Z.pcap
+pcap_stop=1796260525.386 packets=564 bytes=83760 out=/home/ftxslyr_/attack/runs/pcap/sa-c3-2-20261203T011511Z.pcap

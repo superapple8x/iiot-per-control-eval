@@ -1,0 +1,15 @@
+{
+  "target": "http://192.168.100.236:8080",
+  "duration_target_s": 30.0,
+  "concurrency": 24,
+  "timeout_s": 3.0,
+  "start_utc": "2026-12-03T01:59:58.262Z",
+  "requests_sent": 2891,
+  "ok": 1442,
+  "http_4xx": 1449,
+  "http_5xx": 0,
+  "timeouts": 0,
+  "errors": 0,
+  "end_utc": "2026-12-03T02:00:28.468Z",
+  "elapsed_s": 30.206
+}

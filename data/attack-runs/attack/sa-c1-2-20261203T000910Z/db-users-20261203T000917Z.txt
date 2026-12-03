@@ -1,0 +1,1 @@
+ping: 127.0.0.1;sqlite3 /var/lib/iot-device/iot.db "select username||char(58)||password from users": Name or service not known

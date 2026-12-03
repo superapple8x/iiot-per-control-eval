@@ -1,0 +1,1 @@
+recovery_start=2026-12-03T00:36:45.368Z recovery_complete=2026-12-03T00:36:47.154Z seconds=1.79 healthy=yes events=0 backup=/var/backups/iot-device/bagian-c/sa-c2-1-20261203T003621Z/known-good.db

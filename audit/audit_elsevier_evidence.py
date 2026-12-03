@@ -9,8 +9,8 @@ import statistics
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/derry/iiot-monitoring")
-SUMMARY = json.loads((ROOT / "reports" / "series-ab-summary-2026-12-03.json").read_text())
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SUMMARY = json.loads((REPO_ROOT / "data" / "series-ab-summary-2026-12-03.json").read_text())
 
 
 def assert_close(actual, expected, tol, name):

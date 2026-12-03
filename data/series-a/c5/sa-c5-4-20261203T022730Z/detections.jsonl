@@ -1,0 +1,1 @@
+{"action": "login_fail", "detail": "bad credentials", "detected_utc": "2026-12-03T02:27:44.789Z", "event_id": 7551, "event_ts": "2026-12-03T02:27:44Z", "rule": "R2", "source_ip": "192.168.100.123", "window_count": 5, "window_seconds": 30.0}

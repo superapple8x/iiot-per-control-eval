@@ -103,19 +103,15 @@ def draw_arrow(ctx, x1, y1, x2, y2, color=INK, lw=1.3, dash=None, both=False):
 
 
 def make_fig1_topology():
-    W, H = 760, 415
+    W, H = 760, 376
     surf = cairo.PDFSurface(str(OUT_DIR / "fig1-topology.pdf"), W, H)
     ctx = cairo.Context(surf)
     ctx.set_source_rgb(*WHITE)
     ctx.rectangle(0, 0, W, H)
     ctx.fill()
 
-    # Title bar
-    draw_text(ctx, W / 2, 22, "Physical IIoT Testbed and Out-of-Band Measurement Topology", size=11.5, bold=True, align="center")
-    draw_text(ctx, W / 2, 36, "Measurement plane (T450 observer + PCAP) is physically separate from the target device (Raspberry Pi 3B+)", color=MUTED, align="center")
-
     # LEFT PANEL: Observer + Attacker (T450)
-    lx, ly, lw, lh = 18, 52, 248, 272
+    lx, ly, lw, lh = 18, 14, 248, 272
     draw_box(ctx, lx, ly, lw, lh, fill=BLUE_BG, stroke=BLUE, lw=1.3, r=7)
     draw_box(ctx, lx, ly, lw, 26, fill=BLUE, stroke=BLUE, lw=1.0, r=7)
     ctx.rectangle(lx, ly + 18, lw, 8)
@@ -140,7 +136,7 @@ def make_fig1_topology():
     draw_box(ctx, lx + 12, ly + 182, lw - 18, 42, fill=WHITE, stroke=TEAL, lw=0.9, r=5)
     draw_text(ctx, lx + 20, ly + 197, "Network-Side Capture (pcap_capture.py)", color=TEAL, bold=True)
     draw_text(ctx, lx + 20, ly + 210, "• AF_PACKET on wlan0 -> TCP/8080 libpcap (.pcap)")
-    draw_text(ctx, lx + 20, ly + 220, "• Independent packet timestamps for stages 1-5", color=MUTED)
+    draw_text(ctx, lx + 20, ly + 220, "• Packet count logging (546-747 pkts/run)", color=MUTED)
 
     draw_box(ctx, lx + 12, ly + 232, lw - 18, 30, fill=LIGHT_BG, stroke=BORDER, lw=0.8, r=4)
     draw_text(ctx, lx + lw / 2, ly + 245, "Dual-battery UPS  |  Desktop logged out", color=SLATE, bold=True, align="center")
@@ -165,10 +161,10 @@ def make_fig1_topology():
 
     draw_arrow(ctx, cx1 + 2, ly + 203, cx2 - 2, ly + 203, color=TEAL, lw=1.2, dash=[3, 2])
     draw_text(ctx, midx, ly + 197, "Passive PCAP", color=TEAL, bold=True, align="center")
-    draw_text(ctx, midx, ly + 215, "Packet corroboration", color=TEAL, align="center")
+    draw_text(ctx, midx, ly + 215, "Packet count logs", color=TEAL, align="center")
 
     # RIGHT PANEL: Physical Target Device (Pi 3B+) + Hardware
-    rx, ry, rw, rh = 388, 52, 354, 272
+    rx, ry, rw, rh = 388, 14, 354, 272
     draw_box(ctx, rx, ry, rw, rh, fill=TEAL_BG, stroke=TEAL, lw=1.3, r=7)
     draw_box(ctx, rx, ry, rw, 26, fill=TEAL, stroke=TEAL, lw=1.0, r=7)
     ctx.rectangle(rx, ry + 18, rw, 8)
@@ -205,7 +201,7 @@ def make_fig1_topology():
     draw_text(ctx, gx + 8, ry + 82, "• SG90 Servo", bold=True)
     draw_text(ctx, gx + 14, ry + 93, "BCM 18 (PWM, 220 Ohm)", color=MUTED)
     draw_text(ctx, gx + 8, ry + 109, "• HC-SR04 Ultrasonic", bold=True)
-    draw_text(ctx, gx + 14, ry + 120, "Trig 23, Echo 24 (1k/2k div)", color=MUTED)
+    draw_text(ctx, gx + 14, ry + 120, "Trig 23, Echo 24 (1.5k/2k div)", color=MUTED)
     draw_text(ctx, gx + 14, ry + 130, "aimed at static surface", color=MUTED)
     draw_text(ctx, gx + 8, ry + 146, "• Active Buzzer", bold=True)
     draw_text(ctx, gx + 14, ry + 157, "BCM 17 (2N2222 + 1k Ohm)", color=MUTED)
@@ -216,18 +212,18 @@ def make_fig1_topology():
     draw_text(ctx, gx + gw / 2, ry + 216, "External 5 V / 2 A supply", align="center")
     draw_text(ctx, gx + gw / 2, ry + 228, "+ 100 uF buffer cap", align="center")
     draw_text(ctx, gx + gw / 2, ry + 240, "Common GND with Pi", align="center")
-    draw_text(ctx, gx + gw / 2, ry + 253, "(prevents Pi undervoltage)", color=MUTED, align="center")
+    draw_text(ctx, gx + gw / 2, ry + 253, "(0 undervoltage observed)", color=MUTED, align="center")
 
     # Small arrows connecting Pi software -> GPIO and PSU -> GPIO
     draw_arrow(ctx, sx + sw, ry + 100, gx, ry + 100, color=AMBER, lw=1.2, both=True)
     draw_arrow(ctx, gx + gw / 2, ry + 186, gx + gw / 2, ry + 176, color=AMBER, lw=1.2)
 
     # BOTTOM BAR: Off-Host Archival & Evidence Audit (Controller Laptop)
-    bx, by, bw, bh = 18, 344, W - 36, 56
+    bx, by, bw, bh = 18, 306, W - 36, 56
     draw_box(ctx, bx, by, bw, bh, fill=SLATE_BG, stroke=SLATE, lw=1.1, r=6)
     draw_text(ctx, bx + bw / 2, by + 18, "Off-Host Control, Archival & Reproducible Evidence Audit (Controller Laptop)", color=SLATE, bold=True, align="center")
-    draw_text(ctx, bx + bw / 2, by + 33, "pull.sh (rsync observer CSVs, attack artifacts, PCAPs, logs)   ->   paper-evidence-audit.py (recomputes & asserts every headline figure)", color=INK, align="center")
-    draw_text(ctx, bx + bw / 2, by + 46, "Target audit logs are corroboration only (compromised-host threat); stage scoring rests on attacker responses + network PCAPs", color=MUTED, align="center")
+    draw_text(ctx, bx + bw / 2, by + 33, "pull.sh (rsync observer CSVs, attack artifacts, PCAPs, logs)  ->  analyze_series_ab.py + audit_elsevier_evidence.py", color=INK, align="center")
+    draw_text(ctx, bx + bw / 2, by + 46, "Stage scoring uses attacker responses; target audit logs and PCAP packet counts provide corroboration", color=MUTED, align="center")
 
     # Arrows from T450 and Pi down to Laptop
     draw_arrow(ctx, lx + lw / 2, ly + lh, lx + lw / 2, by, color=SLATE, lw=1.2, dash=[3, 2])
@@ -239,20 +235,17 @@ def make_fig1_topology():
 
 
 def make_fig2_validity_timeline():
-    W, H = 760, 420
+    W, H = 760, 384
     surf = cairo.PDFSurface(str(OUT_DIR / "fig2-validity-timeline.pdf"), W, H)
     ctx = cairo.Context(surf)
     ctx.set_source_rgb(*WHITE)
     ctx.rectangle(0, 0, W, H)
     ctx.fill()
 
-    draw_text(ctx, W / 2, 22, "Measurement-Validity Protocol and Probe Cadence Resolution (15 s vs. 2 s)", size=11.5, bold=True, align="center")
-    draw_text(ctx, W / 2, 36, "Top: preregistered non-overlapping phases with 300 s guard gaps. Bottom: why 2 s cadence eliminates the 15 s blind spot.", color=MUTED, align="center")
-
     # ==========================================================
     # PANEL A: End-to-End Preregistered Protocol Timeline
     # ==========================================================
-    px, py, pw, ph = 18, 50, W - 36, 126
+    px, py, pw, ph = 18, 14, W - 36, 126
     draw_box(ctx, px, py, pw, ph, fill=LIGHT_BG, stroke=BORDER, lw=1.0, r=6)
     draw_text(ctx, px + 12, py + 17, "(a) Preregistered Non-Overlapping Evaluation Protocol", color=INK, bold=True)
 
@@ -287,9 +280,9 @@ def make_fig2_validity_timeline():
     # ==========================================================
     # PANEL B: Zoom-in 15 s Blind Spot vs 2 s Resolution
     # ==========================================================
-    qx, qy, qw, qh = 18, 190, W - 36, 214
+    qx, qy, qw, qh = 18, 154, W - 36, 214
     draw_box(ctx, qx, qy, qw, qh, fill=WHITE, stroke=BORDER, lw=1.0, r=6)
-    draw_text(ctx, qx + 12, qy + 18, "(b) Cadence Resolution Across a 14 s Attack Suite (Exact Geometry of Vulnerable Reps 2 & 4)", color=INK, bold=True)
+    draw_text(ctx, qx + 12, qy + 18, "(b) Schematic Comparison of 15 s vs. 2 s Cadence Across a 14 s Attack Suite", color=INK, bold=True)
 
     # Leave space to the left of the time axis for the two track labels.
     t_min, t_max = -10.0, 24.0
@@ -324,8 +317,8 @@ def make_fig2_validity_timeline():
     draw_text(ctx, (tx(0) + tx(6)) / 2, band_top + 11, "Recon / Creds", color=RED, align="center")
     draw_text(ctx, (tx(6) + tx(11)) / 2, band_top + 11, "Target-Event (5 s)", color=RED, bold=True, align="center")
     draw_text(ctx, (tx(11) + tx(14)) / 2, band_top + 11, "Dump", color=RED, align="center")
-    draw_text(ctx, (tx(14) + tx(18.5)) / 2, band_top + 11, "Evidence", color=AMBER, bold=True, align="center")
-    draw_text(ctx, (tx(14) + tx(18.5)) / 2, band_top + 22, "Copy", color=AMBER, bold=True, align="center")
+    draw_text(ctx, (tx(14) + tx(18.5)) / 2, band_top + 11, "Export &", color=AMBER, bold=True, align="center")
+    draw_text(ctx, (tx(14) + tx(18.5)) / 2, band_top + 22, "Orch.", color=AMBER, bold=True, align="center")
     draw_text(ctx, (tx(18.5) + tx(20.3)) / 2, band_top + 11, "Restore", color=TEAL, bold=True, align="center")
     draw_text(ctx, (tx(18.5) + tx(20.3)) / 2, band_top + 21, "(1.78 s)", color=TEAL, align="center")
 
@@ -351,7 +344,7 @@ def make_fig2_validity_timeline():
 
     # Highlight the 15 s blind gap spanning the entire 5 s target-event window
     draw_arrow(ctx, tx(-1.5), y1 + 14, tx(12.5), y1 + 14, color=RED, lw=1.1, both=True)
-    draw_text(ctx, (tx(-2) + tx(13)) / 2, y1 + 26, "15 s unprobed gap: 0 probes inside 5 s target-event window (Reps 2 & 4)", color=RED, bold=True, align="center")
+    draw_text(ctx, (tx(-2) + tx(13)) / 2, y1 + 26, "15 s unprobed gap: 0 probes inside 5 s target-event window (legacy v1)", color=RED, bold=True, align="center")
 
     # Track 2: 2 s cadence (Series A & B upgrade)
     y2 = qy + 146
@@ -374,7 +367,7 @@ def make_fig2_validity_timeline():
         t_cur += 2.0
 
     draw_text(ctx, (tx(6) + tx(11)) / 2, y2 + 16, "2-3 probes inside target-event", color=TEAL, bold=True, align="center")
-    draw_text(ctx, tx(19.4), y2 + 16, "Resolves restore stop", color=RED, bold=True, align="center")
+    draw_text(ctx, tx(18.6), y2 + 16, "1.78 s stop may sit between probes", color=RED, bold=True, align="center")
 
     # Bottom time axis ticks
     ay = qy + 184

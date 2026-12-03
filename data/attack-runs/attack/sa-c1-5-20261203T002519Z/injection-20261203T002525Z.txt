@@ -1,0 +1,6 @@
+--- payload: 127.0.0.1;id
+ping: 127.0.0.1;id: Name or service not known
+--- payload: 127.0.0.1;uname -a
+ping: 127.0.0.1;uname -a: Name or service not known
+--- payload: 127.0.0.1;cat /etc/passwd
+ping: 127.0.0.1;cat /etc/passwd: Name or service not known

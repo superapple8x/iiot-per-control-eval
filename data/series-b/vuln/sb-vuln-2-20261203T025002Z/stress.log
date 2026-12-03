@@ -1,0 +1,21 @@
+Warning: Permanently added '192.168.100.123' (ED25519) to the list of known hosts.
+STRESS_START=2026-12-03T02:50:07.350Z
+{
+  "target": "http://192.168.100.236:8080",
+  "duration_target_s": 30.0,
+  "concurrency": 24,
+  "timeout_s": 3.0,
+  "start_utc": "2026-12-03T02:50:07.442Z",
+  "requests_sent": 2948,
+  "ok": 1469,
+  "http_4xx": 1479,
+  "http_5xx": 0,
+  "timeouts": 0,
+  "errors": 0,
+  "end_utc": "2026-12-03T02:50:37.631Z",
+  "elapsed_s": 30.189
+}
+STRESS_END=2026-12-03T02:50:37.655Z
+STRESS_RC=0
+pcap_start=1796266206.820 iface=wlan0 host=192.168.100.236 port=8080 out=/home/ftxslyr_/attack/runs/pcap/sb-vuln-2-20261203T025002Z.pcap
+pcap_stop=1796266238.382 packets=53744 bytes=8662756 out=/home/ftxslyr_/attack/runs/pcap/sb-vuln-2-20261203T025002Z.pcap

@@ -1,0 +1,6 @@
+run	name	next_id	suite_rc	events	max_id	detections	gate_after	recovery_s	pcap_pkts	liveness
+1	sa-vuln-mitig-1-20261202T233056Z	275	0	20	294	6	throttled=0x0 temp=54.2'C	2.45	705	n/a
+2	sa-vuln-mitig-2-20261202T233621Z	275	0	20	294	6	throttled=0x0 temp=54.2'C	1.79	692	n/a
+3	sa-vuln-mitig-3-20261202T234148Z	275	0	20	294	6	throttled=0x0 temp=53.7'C	1.78	690	n/a
+4	sa-vuln-mitig-4-20261202T234717Z	275	0	20	294	6	throttled=0x0 temp=53.7'C	1.78	694	n/a
+5	sa-vuln-mitig-5-20261202T235244Z	275	0	20	294	6	throttled=0x0 temp=54.2'C	1.78	693	n/a

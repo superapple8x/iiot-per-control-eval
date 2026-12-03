@@ -1,0 +1,1 @@
+recovery_start=2026-12-02T23:36:42.803Z recovery_complete=2026-12-02T23:36:44.595Z seconds=1.79 healthy=yes events=0 backup=/var/backups/iot-device/bagian-c/sa-vuln-mitig-2-20261202T233621Z/known-good.db

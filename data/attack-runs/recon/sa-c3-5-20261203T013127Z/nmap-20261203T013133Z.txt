@@ -1,0 +1,9 @@
+# Nmap 7.95 scan initiated Thu Dec  3 08:31:33 2026 as: nmap -sV -Pn -p 8080 -oN runs/recon/sa-c3-5-20261203T013127Z/nmap-20261203T013133Z.txt 192.168.100.236
+Nmap scan report for raspberrypi.local (192.168.100.236)
+Host is up (0.0016s latency).
+
+PORT     STATE SERVICE VERSION
+8080/tcp open  http    Werkzeug httpd 3.1.3 (Python 3.13.5)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Thu Dec  3 08:31:40 2026 -- 1 IP address (1 host up) scanned in 6.63 seconds

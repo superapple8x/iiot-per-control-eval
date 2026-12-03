@@ -11,9 +11,9 @@ import statistics
 from pathlib import Path
 import cairo
 
-ROOT = Path("/home/derry/iiot-monitoring")
-SUMMARY = json.loads((ROOT / "reports" / "series-ab-summary-2026-12-03.json").read_text())
-OUT_DIR = ROOT / "paper-elsevier" / "figures"
+ROOT = Path(__file__).resolve().parents[1]
+SUMMARY = json.loads((ROOT / "data" / "series-ab-summary-2026-12-03.json").read_text())
+OUT_DIR = ROOT / "figures" / "out"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 INK = (0.10, 0.14, 0.19)
@@ -58,19 +58,17 @@ def rounded_rect(ctx, x, y, w, h, r=4):
 
 
 def make_fig3_series_a():
-    W, H = 760, 345
+    W, H = 760, 322
     surf = cairo.PDFSurface(str(OUT_DIR / "fig3-series-a-stages-clocks.pdf"), W, H)
     ctx = cairo.Context(surf)
     ctx.set_source_rgb(*WHITE)
     ctx.rectangle(0, 0, W, H)
     ctx.fill()
 
-    draw_text(ctx, W / 2, 20, "Series A: Per-Control Attack-Stage Outcomes and Decomposed Mitigation Clocks (Suite v2, 5 Reps/Arm)", size=10.5, bold=True, align="center")
-
     # ==============================================================
     # LEFT PANEL: Stage-Stop Heatmap / Ladder (6 arms x 5 stages)
     # ==============================================================
-    lx, ly, lw, lh = 16, 34, 412, 294
+    lx, ly, lw, lh = 16, 12, 412, 296
     rounded_rect(ctx, lx, ly, lw, lh, 6)
     ctx.set_source_rgb(*LIGHT_BG)
     ctx.fill_preserve()
@@ -78,7 +76,7 @@ def make_fig3_series_a():
     ctx.set_line_width(1.0)
     ctx.stroke()
 
-    draw_text(ctx, lx + 10, ly + 17, "(a) Attack Stages Reached Across 5 Valid Repetitions (PCAP-Corroborated)", size=8.4, bold=True)
+    draw_text(ctx, lx + 10, ly + 17, "(a) Response-Scored Stages Reached Across 5 Reps (PCAP-Recorded)", size=8.4, bold=True)
 
     stage_names = ["S1\nRecon", "S2\nCreds", "S3\nSession", "S4\nRCE", "S5\nData"]
     arms = [
@@ -138,7 +136,7 @@ def make_fig3_series_a():
     # ==============================================================
     # RIGHT PANEL: Decomposed Mitigation & Recovery Clocks
     # ==============================================================
-    rx0, ry0, rw, rh = 440, 34, 304, 294
+    rx0, ry0, rw, rh = 440, 12, 304, 296
     rounded_rect(ctx, rx0, ry0, rw, rh, 6)
     ctx.set_source_rgb(*LIGHT_BG)
     ctx.fill_preserve()
@@ -155,7 +153,7 @@ def make_fig3_series_a():
     segs = [
         ("MTTD\n8.59s", 8.59, BLUE),
         ("Wait\n4.82s", 4.82, AMBER),
-        ("Orch", 2.15, SLATE),
+        ("Orch", 1.85, SLATE),
         ("Copy", 0.04, PURPLE),
         ("Rest.\n1.78s", 1.78, TEAL),
     ]
@@ -174,11 +172,11 @@ def make_fig3_series_a():
                 draw_text(ctx, cx + sw / 2, by + 16, lines[0], size=6.6, color=WHITE, bold=True, align="center")
         cx += sw
 
-    draw_text(ctx, rx0 + 14, by + 40, "Evidence copy = 0.04 s (40 ms); wait-for-suite (4.82 s) +", size=7.2, color=MUTED)
-    draw_text(ctx, rx0 + 14, by + 51, "orchestration (~2.15 s) dominate post-alert recovery (8.79 s).", size=7.2, color=MUTED)
+    draw_text(ctx, rx0 + 14, by + 40, "On-device export = 0.04 s; wait-for-suite (4.82 s) +", size=7.2, color=MUTED)
+    draw_text(ctx, rx0 + 14, by + 51, "orchestration (1.85 s) dominate post-alert recovery (8.79 s).", size=7.2, color=MUTED)
 
     # Bottom sub-chart: Cold-Start Restore Time Comparison (Single Controls vs Hardened Twin)
-    draw_text(ctx, rx0 + 12, ry0 + 122, "Cold-Start Restore Duration (Control Interaction):", size=7.8, bold=True, color=INK)
+    draw_text(ctx, rx0 + 12, ry0 + 122, "Cold-Start Restore (Whole-Configuration Contrast):", size=7.8, bold=True, color=INK)
     bar_arms = [
         ("Vuln Ref.", 1.78, BLUE, "1.78 s"),
         ("C1 Fix", 1.78, BLUE, "1.78 s"),
@@ -199,21 +197,19 @@ def make_fig3_series_a():
         ctx.fill()
         draw_text(ctx, bar_x0 + w + 5, y + 11, vtxt, size=7.2, color=col if lbl == "Hard. Twin" else INK, bold=(lbl == "Hard. Twin"))
 
-    draw_text(ctx, rx0 + 12, ry0 + rh - 18, "Stacking C2 (scrypt) + C5 (14 startup checks) + Gunicorn", size=7.1, color=MUTED)
-    draw_text(ctx, rx0 + 12, ry0 + rh - 7, "adds ~6.6 s cold-start cost on Cortex-A53 (8.29-37.68 s).", size=7.1, color=MUTED)
+    draw_text(ctx, rx0 + 12, ry0 + rh - 18, "Full hardened twin adds 6.63 s median cold-start restore", size=7.1, color=MUTED)
+    draw_text(ctx, rx0 + 12, ry0 + rh - 7, "vs. single-control arms on Pi 3B+ (range 8.29-37.68 s).", size=7.1, color=MUTED)
 
     surf.finish()
 
 
 def make_fig4_series_b():
-    W, H = 760, 310
+    W, H = 760, 284
     surf = cairo.PDFSurface(str(OUT_DIR / "fig4-series-b-latency-throughput.pdf"), W, H)
     ctx = cairo.Context(surf)
     ctx.set_source_rgb(*WHITE)
     ctx.rectangle(0, 0, W, H)
     ctx.fill()
-
-    draw_text(ctx, W / 2, 20, "Series B: 30 s HTTP Concurrency Burst (24 Threads, 76/76 Probes/Arm = 100% Availability, NRI = 1.000)", size=10.2, bold=True, align="center")
 
     sb = SUMMARY["series_b"]
     arms = [
@@ -226,7 +222,7 @@ def make_fig4_series_b():
     # ==============================================================
     # LEFT PANEL: p50 & p95 Health-Probe Latency (ms)
     # ==============================================================
-    px, py, pw, ph = 16, 36, 356, 258
+    px, py, pw, ph = 16, 12, 356, 260
     rounded_rect(ctx, px, py, pw, ph, 6)
     ctx.set_source_rgb(*LIGHT_BG)
     ctx.fill_preserve()
@@ -287,12 +283,12 @@ def make_fig4_series_b():
         draw_text(ctx, cx, ax_b + 12, parts[0], size=7.3, bold=True, align="center")
         draw_text(ctx, cx, ax_b + 22, parts[1], size=6.9, color=MUTED, align="center")
 
-    draw_text(ctx, px + 10, py + ph - 8, "Light = p50; dark = p95 (ms). Gunicorn Delta-p95 = -80.1 ms (95% CI [-94.0, -66.7]).", size=6.6, color=MUTED)
+    draw_text(ctx, px + 10, py + ph - 8, "Light = p50; dark = p95 medians (ms). Gunicorn mean Delta-p95 = -80.1 ms [-94.0, -66.7].", size=6.4, color=MUTED)
 
     # ==============================================================
-    # RIGHT PANEL: Sustained Throughput (req/s) + 95% Bootstrap CI
+    # RIGHT PANEL: Handled HTTP Requests (2xx+4xx req/s) + Range
     # ==============================================================
-    qx, qy0, qw, qh = 386, 36, 358, 258
+    qx, qy0, qw, qh = 386, 12, 358, 260
     rounded_rect(ctx, qx, qy0, qw, qh, 6)
     ctx.set_source_rgb(*LIGHT_BG)
     ctx.fill_preserve()
@@ -300,7 +296,7 @@ def make_fig4_series_b():
     ctx.set_line_width(1.0)
     ctx.stroke()
 
-    draw_text(ctx, qx + 10, qy0 + 17, "(b) Sustained Throughput (req/s, Mean +/- Range Across 5 Reps)", size=8.4, bold=True)
+    draw_text(ctx, qx + 10, qy0 + 17, "(b) Handled HTTP Requests (2xx+4xx req/s, Mean & Range)", size=8.4, bold=True)
 
     bx_l, bx_r = qx + 46, qx + qw - 16
     bx_b, bx_t = qy0 + qh - 44, qy0 + 36
@@ -350,7 +346,7 @@ def make_fig4_series_b():
         draw_text(ctx, cx, bx_b + 12, parts[0], size=7.3, bold=True, align="center")
         draw_text(ctx, cx, bx_b + 22, parts[1], size=6.9, color=MUTED, align="center")
 
-    draw_text(ctx, qx + 10, qy0 + qh - 8, "Gunicorn +64.1% (CI [+62.4, +63.3]); Twin +42.6% (~21 req/s combined-control cost).", size=6.6, color=MUTED)
+    draw_text(ctx, qx + 10, qy0 + qh - 8, "Gunicorn +64.1% (CI [+62.4, +63.3] req/s); Twin +42.6% (-21.1 req/s vs. Gunicorn).", size=6.4, color=MUTED)
 
     surf.finish()
 

@@ -1,0 +1,6 @@
+--- payload: 127.0.0.1;id
+{"error":"authentication required","ok":false}
+--- payload: 127.0.0.1;uname -a
+{"error":"authentication required","ok":false}
+--- payload: 127.0.0.1;cat /etc/passwd
+{"error":"authentication required","ok":false}

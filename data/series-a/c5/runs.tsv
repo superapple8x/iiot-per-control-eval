@@ -1,0 +1,6 @@
+run	name	next_id	suite_rc	events	max_id	detections	gate_after	recovery_s	pcap_pkts	liveness
+1	sa-c5-1-20261203T021123Z	7547	1	15	7561	1	throttled=0x0 temp=54.2'C	1.79	556	health=200,login=302
+2	sa-c5-2-20261203T021645Z	7547	1	15	7561	1	throttled=0x0 temp=54.8'C	1.78	547	health=200,login=302
+3	sa-c5-3-20261203T022208Z	7547	1	15	7561	1	throttled=0x0 temp=54.2'C	1.79	569	health=200,login=302
+4	sa-c5-4-20261203T022730Z	7547	1	15	7561	1	throttled=0x0 temp=54.8'C	1.79	558	health=200,login=302
+5	sa-c5-5-20261203T023252Z	7547	1	15	7561	1	throttled=0x0 temp=55.3'C	1.79	569	health=200,login=302

