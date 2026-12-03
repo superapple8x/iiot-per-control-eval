@@ -1,0 +1,33 @@
+[Unit]
+Description=IIoT Smart Controller 01 (Hardened Twin)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=iotdev
+Group=iotdev
+SupplementaryGroups=gpio
+WorkingDirectory=/opt/iot-device
+EnvironmentFile=/etc/iot-device/iot-device.env
+ExecStart=/opt/iot-device/.venv/bin/gunicorn --workers 2 --threads 4 --timeout 15 --preload --no-control-socket --bind ${BIND_ADDR}:${PORT} wsgi:app
+Restart=always
+RestartSec=2
+
+# Systemd sandboxing (CWE-250 / least privilege)
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/iot-device
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+[Unit]
+Description=IIoT availability probe loop (2s high-resolution out-of-band observer)
+Documentation=file:///home/ftxslyr_/observer/bin/probe_loop_2s.py
+After=network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+Environment=PROBE_TARGET=http://192.168.100.236:8080/health
+Environment=PROBE_INTERVAL=2.0
+Environment=PROBE_TIMEOUT=1.5
+Environment=PROBE_OUTDIR=/home/ftxslyr_/observer/data-2s
+Environment=PROBE_RUN_LABEL=baseline-t450-2s
+ExecStart=/usr/bin/python3 /home/ftxslyr_/observer/bin/probe_loop_2s.py
+Nice=-10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=2
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ftxslyr_/observer/data-2s
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

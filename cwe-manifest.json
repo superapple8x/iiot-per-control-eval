@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "IIoT-SmartController-01",
+  "generated_utc": "2026-12-02T00:00:00Z",
+  "reference_build": "build/bagian-c/reference",
+  "hardened_twin_build": "build/bagian-c/hardened-twin",
+  "target_platform": {
+    "hardware": "Raspberry Pi 3 Model B Plus Rev 1.4",
+    "os": "Debian 13 (trixie)",
+    "gpio_mode": "GPIO_ENABLED=1 (SG90 servo BCM 18, HC-SR04 BCM 23/24, buzzer BCM 17)"
+  },
+  "weaknesses": [
+    {
+      "id": "V1",
+      "cwe": "CWE-78",
+      "name": "OS Command Injection in Diagnostics",
+      "vulnerable_location": "iot_device/routes.py:_run_diagnostics (shell=True)",
+      "control_arm": "C1",
+      "single_control_build": "build/bagian-c/diagnostics",
+      "hardened_twin_location": "iot_device/routes.py:_run_diagnostics (argv list, -- end-of-options, shell=False)",
+      "attack_stage": 4,
+      "verification_test": "verify_hardened_twin.py::test_c1_no_command_injection"
+    },
+    {
+      "id": "V2",
+      "cwe": "CWE-256",
+      "name": "Plaintext Storage of Passwords",
+      "vulnerable_location": "iot_device/auth.py:verify_login & seed_data.py",
+      "control_arm": "C2",
+      "single_control_build": "build/bagian-c/hashing",
+      "hardened_twin_location": "iot_device/auth.py (scrypt hashing + startup migration) & credentials.py",
+      "attack_stage": 5,
+      "verification_test": "verify_hardened_twin.py::test_c2_c5_hashed_non_default_credentials"
+    },
+    {
+      "id": "V3",
+      "cwe": "CWE-307",
+      "name": "Improper Restriction of Excessive Authentication Attempts",
+      "vulnerable_location": "iot_device/routes.py:login (no throttle/lockout)",
+      "control_arm": "C3",
+      "single_control_build": "build/bagian-c/ratelimit",
+      "hardened_twin_location": "iot_device/throttle.py + db.py:login_throttle + routes.py:login (5 fails/30s -> 60s indistinguishable 401 lock)",
+      "attack_stage": 3,
+      "verification_test": "verify_hardened_twin.py::test_c3_per_ip_lockout"
+    },
+    {
+      "id": "V4",
+      "cwe": "CWE-798",
+      "name": "Use of Hard-coded Default Credentials",
+      "vulnerable_location": "iot_device/seed_data.py (admin:admin, operator:operator123)",
+      "control_arm": "C5",
+      "single_control_build": "build/bagian-c/nodefaults",
+      "hardened_twin_location": "iot_device/credentials.py:enforce (startup rotation of plaintext or hashed defaults, 0600 sidecar, fail-closed)",
+      "attack_stage": 2,
+      "verification_test": "verify_hardened_twin.py::test_c2_c5_hashed_non_default_credentials"
+    },
+    {
+      "id": "V5",
+      "cwe": "CWE-352",
+      "name": "Cross-Site Request Forgery (CSRF)",
+      "vulnerable_location": "iot_device/routes.py & templates/*.html (no synchronizer token)",
+      "control_arm": "C4",
+      "single_control_build": null,
+      "hardened_twin_location": "iot_device/csrf.py + __init__.py:check_csrf + templates/ + static/app.js",
+      "attack_stage": null,
+      "verification_test": "verify_hardened_twin.py::test_c4_csrf_protection"
+    },
+    {
+      "id": "V6",
+      "cwe": "CWE-614",
+      "name": "Weak Session Cookie Attributes & Hard-coded Secret Key (also CWE-1004, CWE-798)",
+      "vulnerable_location": "iot_device/config.py (SECRET_KEY='iot-device-secret-2026', HttpOnly=False, SameSite=None)",
+      "control_arm": "hardened-twin",
+      "single_control_build": null,
+      "hardened_twin_location": "iot_device/config.py:load_or_create_secret_key (0600 persisted random key, HttpOnly=True, SameSite=Lax, 8h lifetime)",
+      "attack_stage": null,
+      "verification_test": "verify_hardened_twin.py::test_cookie_and_secret_hardening"
+    },
+    {
+      "id": "V7",
+      "cwe": "CWE-400",
+      "name": "Unbounded Development Web Server & Unsandboxed Service Process (also CWE-250)",
+      "vulnerable_location": "app.py (Flask dev server) & default systemd unit",
+      "control_arm": "wsgi-only / hardened-twin",
+      "single_control_build": "build/bagian-c/wsgi-only",
+      "hardened_twin_location": "wsgi.py + iot-device-hardened.service (gunicorn bounded workers/threads/timeout + systemd sandboxing)",
+      "attack_stage": null,
+      "verification_test": "Series B availability-stress evaluation + systemd-analyze security"
+    }
+  ]
+}

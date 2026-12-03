@@ -1,0 +1,15 @@
+[Unit]
+Description=IIoT detection rule runner (mitigation measurement layer)
+After=iot-device.service
+
+[Service]
+Type=simple
+User=root
+ExecStartPre=/bin/mkdir -p /var/log/iot-detector /var/lib/iot-detector
+ExecStart=/usr/bin/python3 /usr/local/sbin/iot-detect.py
+Restart=always
+RestartSec=1
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
